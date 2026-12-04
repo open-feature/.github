@@ -1,0 +1,39 @@
+name: Component Owners
+
+# reusable owner assignment; callers should trigger on pull_request_target;
+# no-op in repos without .github/component_owners.yml
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  run_self:
+    name: Auto Assign Owners
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check for owners config
+        id: config
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          REF: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if out=$(gh api "repos/$REPO/contents/.github/component_owners.yml?ref=$REF" --silent 2>&1); then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          elif grep -q "HTTP 404" <<< "$out"; then
+            echo "No .github/component_owners.yml; skipping."
+          else
+            echo "$out"
+            exit 1
+          fi
+
+      - if: steps.config.outputs.found == 'true'
+        uses: dyladan/component-owners@d66f135510221a6915c8e27263e8b1c4a08b2d1c # main (post v0.2.0)
+        with:
+          config-file: .github/component_owners.yml
+          repo-token: ${{ github.token }}
