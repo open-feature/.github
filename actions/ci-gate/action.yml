@@ -3,7 +3,7 @@ description: Fails unless every gated job succeeded (or was explicitly allowed t
 
 inputs:
   needs-json:
-    description: "The caller's needs context, serialized as JSON"
+    description: "The caller's needs context, serialized as JSON. The gate job must set if: always(); otherwise it is skipped when a gated job fails, and a skipped required check passes."
     required: true
   allowed-skips:
     description: Comma-separated job ids allowed to report `skipped`
