@@ -3,7 +3,7 @@ description: Fails unless every gated job succeeded (or was explicitly allowed t
 
 inputs:
   needs-json:
-    description: "The caller's needs context, passed as ${{ toJSON(needs) }}"
+    description: "The caller's needs context, serialized as JSON"
     required: true
   allowed-skips:
     description: Comma-separated job ids allowed to report `skipped`
