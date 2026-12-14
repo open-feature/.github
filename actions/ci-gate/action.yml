@@ -1,3 +1,20 @@
+# rolls up a repo's CI jobs into a single `CI Gate` check; usage:
+#
+#   ci-gate:
+#     name: CI Gate
+#     if: always()
+#     needs: [lint, test]
+#     runs-on: ubuntu-latest
+#     steps:
+#       - uses: open-feature/.github/actions/ci-gate@<sha> # main
+#         with:
+#           needs-json: ${{ toJSON(needs) }}
+#
+# the gate must always run; a required check that never reports blocks the PR indefinitely:
+# - repos with no CI still need a workflow with a `CI Gate` job
+# - don't use `paths:` on the gate's workflow; detect changes in a job and list skipped jobs in `allowed-skips`
+# - add `merge_group` triggers if the repo uses a merge queue
+
 name: CI Gate
 description: Fails unless every gated job succeeded (or was explicitly allowed to skip).
 
